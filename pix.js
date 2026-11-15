@@ -7,5 +7,7 @@
   aplica(C.PIX_PCT_PADRAO != null ? C.PIX_PCT_PADRAO : 5);
   if (!C.API_URL || !window.fetch) return;
   fetch(C.API_URL, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ acao: 'planosPublicos', args: {} }) })
-    .then(function (r) { return r.json(); }).then(function (d) { if (d && d.ok && typeof d.pixPct === 'number') aplica(d.pixPct); }).catch(function () {});
+    .then(function (r) { return r.json(); }).then(function (d) { if (d && d.ok && typeof d.pixPct === 'number') aplica(d.pixPct); if (d && d.ok && d.pix) chave(d.pix.chaveTexto); }).catch(function () {});
+  // Chave Pix (15/11/2026): texto curto vindo do CRM ("CNPJ 64.628.598/0001-40"); só troca se tiver formato simples.
+  function chave(t) { t = String(t || ''); if (!/^(CNPJ|CPF|Telefone|E-mail|Chave) [\w.@()\/ +-]{5,80}$/.test(t)) return; var cs = document.querySelectorAll('[data-pix-chave]'); for (var i = 0; i < cs.length; i++) cs[i].textContent = t; }
 })();
