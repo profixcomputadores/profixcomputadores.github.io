@@ -60,7 +60,42 @@
       if (d.total > d.mostrando) l.appendChild(el('p', 'obs', 'Mostrando as ' + d.mostrando + ' OS mais recentes de ' + d.total + '.'));
     }).catch(function () { l.textContent = ''; l.appendChild(el('p', 'erro', 'Não conseguimos falar com a ProFix agora. Confira sua internet e tente de novo em instantes.')); });
   }
-  function entrou(r) { ses(r.sessao); ['ma-senha', 'ma-c-senha', 'ma-c-senha2'].forEach(function (i) { if ($(i)) $(i).value = ''; }); mostrar(true); carregarOS(); window.scrollTo(0, 0); }
+  // 15/11/2026: Meu contrato (assinantes): visitas do mês, próxima visita, chamados e visitas; abrir chamado (sem mensagem automática).
+  function linha(rot, val) { var p = el('p', 'ma-ct-l'); p.appendChild(el('b', null, rot + ': ')); p.appendChild(document.createTextNode(val)); return p; }
+  function carregarContrato() {
+    var box = $('ma-contrato'); if (!box) return;
+    return api('maMeuContrato', { sessao: ses() }).then(function (d) {
+      box.textContent = ''; if (!d || !d.ok || !d.temContrato) { box.hidden = true; return; } box.hidden = false;
+      d.contratos.forEach(function (k) {
+        var c = el('section', 'card ma-ct'); c.appendChild(el('h3', null, 'Meu contrato · ' + k.plano));
+        c.appendChild(el('span', 'ma-st' + (k.ativo ? '' : ' cinza'), k.ativo ? 'Ativo' : k.status));
+        var vm = k.visitasMes || {}; c.appendChild(linha('Visitas neste mês', vm.limite ? vm.usadas + ' de ' + vm.limite : String(vm.usadas || 0)));
+        c.appendChild(linha('Próxima visita', k.proximaVisita || 'a combinar'));
+        var hc = el('h4', null, 'Meus chamados'); c.appendChild(hc);
+        if (!k.chamados.length) c.appendChild(el('p', 'muted', 'Nenhum chamado aberto até agora.'));
+        k.chamados.forEach(function (ch) { var it = el('div', 'ma-ch'); var t = el('p', null); t.appendChild(el('b', null, ch.id + ' · ' + ch.data + ' ')); t.appendChild(el('span', 'ma-st ' + (ch.status === 'Resolvido' ? '' : ch.status === 'Agendado' ? 'amar' : 'verm'), ch.status)); it.appendChild(t);
+          it.appendChild(el('p', 'muted', ch.descricao)); if (ch.agendadoPara && ch.status === 'Agendado') it.appendChild(el('p', 'obs', 'Agendado para ' + ch.agendadoPara)); if (ch.resolvidoEm) it.appendChild(el('p', 'obs', 'Resolvido em ' + ch.resolvidoEm)); c.appendChild(it); });
+        if (k.ativo) {
+          var f = el('form', 'ma-form ma-novo-ch'); f.noValidate = true; var idt = 'ma-ch-' + k.id.replace(/[^A-Za-z0-9]/g, '');
+          var lb = el('label', null, 'Precisa de atendimento? Conte o que está acontecendo'); lb.htmlFor = idt; var ta = el('textarea'); ta.id = idt; ta.rows = 3; ta.maxLength = 500; ta.placeholder = 'Ex.: o computador da recepção não liga';
+          var er = el('p', 'erro'); er.setAttribute('role', 'alert'); var okp = el('p', 'ma-ok'); okp.hidden = true; var bt = el('button', 'btn', 'Abrir chamado'); bt.type = 'submit';
+          [lb, ta, er, okp, bt].forEach(function (x) { f.appendChild(x); }); f.appendChild(el('p', 'obs', 'A ProFix vê seu chamado no sistema e combina o atendimento com você. Urgente? Chame no WhatsApp (15) 98112-8309.'));
+          var op = 'w' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+          f.onsubmit = function (ev) { ev.preventDefault(); er.textContent = ''; var t = ta.value.trim(); if (t.length < 10) { er.textContent = 'Conte um pouco mais (mínimo 10 letras).'; return; }
+            ocupado(f, true); api('maAbrirChamado', { sessao: ses(), descricao: t, contrato: k.id, idOperacao: op }).then(function (r) { ocupado(f, false);
+              if (r && r.ok) { okp.textContent = r.msg || 'Chamado aberto.'; okp.hidden = false; ta.value = ''; op = 'w' + Date.now().toString(36); setTimeout(carregarContrato, 1200); }
+              else if (r && r.codigo === 'SESSAO') { ses(null); mostrar(false); aba('entrar'); erro('ma-erro-entrar', r.erro); } else er.textContent = (r && r.erro) || 'Não foi possível abrir o chamado.'; })
+              .catch(function () { ocupado(f, false); er.textContent = 'Sem conexão agora. Tente de novo em instantes.'; }); };
+          c.appendChild(f);
+        }
+        var vs = k.visitas || []; if (vs.length) { var dt = el('details', 'ma-vis'); dt.appendChild(el('summary', null, 'Visitas realizadas (' + vs.length + ')'));
+          vs.forEach(function (v) { var it = el('div', 'ma-ch'); it.appendChild(el('p', null, v.data + ' · ' + v.tipo)); if (v.feito) it.appendChild(el('p', 'muted', v.feito)); if (v.pendencias) it.appendChild(el('p', 'obs', 'Pendências: ' + v.pendencias)); dt.appendChild(it); }); c.appendChild(dt); }
+        box.appendChild(c);
+      });
+    }).catch(function () { box.hidden = true; });
+  }
+  function carregarTudo() { carregarContrato(); return carregarOS(); }
+  function entrou(r) { ses(r.sessao); ['ma-senha', 'ma-c-senha', 'ma-c-senha2'].forEach(function (i) { if ($(i)) $(i).value = ''; }); mostrar(true); carregarTudo(); window.scrollTo(0, 0); }
   function init() {
     if (!$('ma-login')) return;
     $('ma-aba-entrar').onclick = function () { aba('entrar'); }; $('ma-aba-primeiro').onclick = function () { aba('primeiro'); };
@@ -79,12 +114,12 @@
       ocupado(f, true); api('maCriarConta', a).then(function (r) { ocupado(f, false); if (r && r.ok) entrou(r); else erro('ma-erro-primeiro', (r && r.erro) || 'Não foi possível criar o acesso.'); })
         .catch(function () { ocupado(f, false); erro('ma-erro-primeiro', 'Não conseguimos falar com a ProFix agora. Confira sua internet e tente de novo em instantes.'); }); };
     $('ma-sair').onclick = function () { var s = ses(); ses(null); mostrar(false); aba('entrar'); if (s) api('maSair', { sessao: s }).catch(function () {}); };
-    $('ma-atualizar').onclick = carregarOS;
+    $('ma-atualizar').onclick = carregarTudo;
     $('ma-f-troca').onsubmit = function (ev) { ev.preventDefault(); var f = this; erro('ma-erro-troca', '');
       var at = $('ma-t-atual').value, nv = $('ma-t-nova').value; if (nv.length < 8 || !/[a-zA-Z]/.test(nv) || !/\d/.test(nv)) return erro('ma-erro-troca', 'A senha nova precisa ter de 8 a 128 caracteres, com letras e números.');
       ocupado(f, true); api('maTrocarSenha', { sessao: ses(), atual: at, nova: nv }).then(function (r) { ocupado(f, false); if (r && r.ok) { if (r.sessao) ses(r.sessao); f.reset(); erro('ma-erro-troca', ''); $('ma-troca-ok').hidden = false; } else erro('ma-erro-troca', (r && r.erro) || 'Não foi possível trocar.'); })
         .catch(function () { ocupado(f, false); erro('ma-erro-troca', 'Sem conexão agora. Tente de novo em instantes.'); }); };
-    if (ses()) { mostrar(true); carregarOS(); } else mostrar(false);
+    if (ses()) { mostrar(true); carregarTudo(); } else mostrar(false);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
