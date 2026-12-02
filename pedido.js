@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var f = document.getElementById('pedido'); if (!f) return;
-  var API = (window.PROFIX_SITE || {}).API_URL || '', WA = 'https://wa.me/5515981128309?text=';
+  var API = (window.PROFIX_SITE || {}).API_URL || '', WA = 'https://wa.me/5515976047306?text=';
   var $ = function (i) { return document.getElementById(i); };
   var et = [].slice.call(f.querySelectorAll('.pg-etapa')), at = 0, er = $('pg-erro');
   var marcado = function (n) { var e = f.querySelector('input[name="' + n + '"]:checked'); return e ? e.value : ''; };

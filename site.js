@@ -3,7 +3,7 @@
   'use strict';
   var $ = function (i) { return document.getElementById(i); };
   var API = (window.PROFIX_SITE || {}).API_URL || '';
-  var WA = 'https://wa.me/5515981128309?text=';
+  var WA = 'https://wa.me/5515976047306?text=';
   // Menu (hambúrguer no celular)
   var mb = $('menu-btn'), nav = $('nav-topo');
   if (mb && nav) {
@@ -47,7 +47,7 @@
       else if (d.length !== 10 && d.length !== 11) erro = ['telefone', 'Informe um telefone com DDD (10 ou 11 dígitos).'];
       else if (!c.consentimento) erro = ['consentimento', 'Marque a autorização para podermos entrar em contato.'];
       if (erro) { $('erro').textContent = erro[1]; $(erro[0]).setAttribute('aria-invalid', 'true'); $(erro[0]).focus(); return; }
-      if (!API) { $('erro').textContent = 'Cadastro indisponível no momento. Chame no WhatsApp (15) 98112-8309.'; return; }
+      if (!API) { $('erro').textContent = 'Cadastro indisponível no momento. Chame no WhatsApp (15) 97604-7306.'; return; }
       $('erro').textContent = ''; b.disabled = true; b.textContent = 'Enviando…';
       fetch(API, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ acao: 'cadastroPublico', args: c }) })
         .then(function (r) { return r.json(); })
@@ -71,7 +71,7 @@
       else if ((d.length !== 10 && d.length !== 11) || d.charAt(0) === '0') erro = ['telefone', 'Informe um telefone com DDD (10 ou 11 dígitos).'];
       else if (!c.consentimento) erro = ['consentimento', 'Marque a autorização para o Pedro poder te chamar.'];
       if (erro) { er.textContent = erro[1]; q(erro[0]).setAttribute('aria-invalid', 'true'); q(erro[0]).focus(); return; }
-      if (!API) { er.textContent = 'Indisponível no momento. Chame no WhatsApp (15) 98112-8309.'; return; }
+      if (!API) { er.textContent = 'Indisponível no momento. Chame no WhatsApp (15) 97604-7306.'; return; }
       er.textContent = ''; b.disabled = true; b.textContent = 'Enviando…'; registrarClique('formulario_aberto', 'retorno-' + pg);
       fetch(API, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ acao: 'cadastroPublico', args: c }) })
         .then(function (r) { return r.json(); })
@@ -107,7 +107,7 @@
   if (ul) post('catalogoPublico').then(function (j) {
     var l = (j && j.ok && j.servicos) || []; if (!l.length) return;
     var linhas = {}; ul.querySelectorAll('li').forEach(function (li) { linhas[norm(li.querySelector('span').textContent)] = li; });
-    l.forEach(function (s) { if (!s || !s.nome || !(Number(s.valor) > 0)) return; var k = norm(s.nome), li = linhas[k] || linhas[ALIAS[k]];
+    l.forEach(function (s) { if (!s || !s.nome || !(Number(s.valor) > 0)) return; var k = norm(s.nome); if (/\b(rede|redes|network|roteador|wifi|wi fi|cabeamento)\b/.test(k)) return; var li = linhas[k] || linhas[ALIAS[k]];
       var pr = (s.aPartir ? 'a partir de ' : '') + brl(s.valor);
       if (li) { if (!/\/m[eê]s/.test(li.querySelector('b').textContent)) li.querySelector('b').textContent = pr; } else { if (/suporte remoto|pc novo de novo|premium/.test(k)) return; li = el('li', '', [el('span', '', [String(s.nome)]), el('b', '', [pr])]); ul.appendChild(li); linhas[k] = li; } });
     ul.setAttribute('data-fonte', 'crm');

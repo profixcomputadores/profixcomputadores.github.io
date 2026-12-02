@@ -1,7 +1,7 @@
 // ProFix — Minha Área do cliente. Tudo é validado no servidor (Apps Script); aqui só mostra. Sessão só nesta aba (sessionStorage).
 (function () {
   'use strict';
-  var API = (window.PROFIX_SITE || {}).API_URL || '', K = 'profix_ma_s', WA = 'https://wa.me/5515981128309?text=';
+  var API = (window.PROFIX_SITE || {}).API_URL || '', K = 'profix_ma_s', WA = 'https://wa.me/5515976047306?text=';
   var $ = function (id) { return document.getElementById(id); };
   var el = function (tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
   var api = function (acao, args) { return fetch(API, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ acao: acao, args: args || {} }) }).then(function (r) { return r.json(); }); };
@@ -36,7 +36,7 @@
       ac.appendChild(lk('btn sec peq ma-ag-mudar', 'Preciso mudar o horário', 'Oi, Pedro! Não vou conseguir no horário de ' + dBR + ' às ' + ag.hora + ' (OS ' + nOS + '). Podemos remarcar?'));
       bx.appendChild(ac); c.appendChild(bx);
     } else if (!o.cancelado && !o.finalizada && /^pronto/i.test(o.status || '')) { // pronto e sem horário: 12.1 "Sem horário"
-      var sh = el('div', 'ma-ag ma-ag-sem'), sp = el('p', 'ma-ag-q', 'Ainda não tem horário marcado. Combine pelo '), wl = el('a', null, 'WhatsApp (15) 98112-8309');
+      var sh = el('div', 'ma-ag ma-ag-sem'), sp = el('p', 'ma-ag-q', 'Ainda não tem horário marcado. Combine pelo '), wl = el('a', null, 'WhatsApp (15) 97604-7306');
       wl.href = WA + encodeURIComponent('Oi, Pedro! Sobre a OS ' + nOS + '...'); wl.target = '_blank'; wl.rel = 'noopener'; sp.appendChild(wl); sp.appendChild(document.createTextNode('.')); sh.appendChild(sp); c.appendChild(sh);
     }
     if (o.finalizada || (!o.cancelado && /^(entregue|finalizad)/i.test(o.status || ''))) { // pedido de avaliação em TODA OS entregue (sem filtro, regra do Google)
@@ -79,7 +79,7 @@
           var f = el('form', 'ma-form ma-novo-ch'); f.noValidate = true; var idt = 'ma-ch-' + k.id.replace(/[^A-Za-z0-9]/g, '');
           var lb = el('label', null, 'Precisa de atendimento? Conte o que está acontecendo'); lb.htmlFor = idt; var ta = el('textarea'); ta.id = idt; ta.rows = 3; ta.maxLength = 500; ta.placeholder = 'Ex.: o computador da recepção não liga';
           var er = el('p', 'erro'); er.setAttribute('role', 'alert'); var okp = el('p', 'ma-ok'); okp.hidden = true; var bt = el('button', 'btn', 'Abrir chamado'); bt.type = 'submit';
-          [lb, ta, er, okp, bt].forEach(function (x) { f.appendChild(x); }); f.appendChild(el('p', 'obs', 'A ProFix vê seu chamado no sistema e combina o atendimento com você. Urgente? Chame no WhatsApp (15) 98112-8309.'));
+          [lb, ta, er, okp, bt].forEach(function (x) { f.appendChild(x); }); f.appendChild(el('p', 'obs', 'A ProFix vê seu chamado no sistema e combina o atendimento com você. Urgente? Chame no WhatsApp (15) 97604-7306.'));
           var op = 'w' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
           f.onsubmit = function (ev) { ev.preventDefault(); er.textContent = ''; var t = ta.value.trim(); if (t.length < 10) { er.textContent = 'Conte um pouco mais (mínimo 10 letras).'; return; }
             ocupado(f, true); api('maAbrirChamado', { sessao: ses(), descricao: t, contrato: k.id, idOperacao: op }).then(function (r) { ocupado(f, false);
