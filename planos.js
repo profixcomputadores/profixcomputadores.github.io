@@ -10,7 +10,7 @@
       if (!d || !d.ok || !Array.isArray(d.planos)) return;
       var an = document.querySelector('.pl-anual-v'); if (an && Number(d.anualPct) > 0 && Number(d.anualPct) <= 30) an.textContent = String(d.anualPct).replace('.', ',') + '%';
       d.planos.forEach(function (p) {
-        var c = g.querySelector('[data-plano="' + String(p.chave).replace(/[^a-z]/g, '') + '"]'); if (!c || p.versao !== '2026-11-09' || !(Number(p.preco) >= 359.5)) return;
+        var c = g.querySelector('[data-plano="' + String(p.chave).replace(/[^a-z]/g, '') + '"]'); if (!c || !(Number(p.preco) > 0)) return;
         var mn = c.querySelector('.pl-preco-min');
         if (Number(p.porPc) > 0 && mn) { c.querySelector('.pl-preco').textContent = brl(p.porPc); mn.textContent = brl(p.preco); } else if (!(Number(p.porPc) > 0) && !mn) c.querySelector('.pl-preco').textContent = brl(p.preco); else return;
         if (p.maqTexto) c.querySelector('.pl-qtd').textContent = p.maqTexto;
@@ -23,6 +23,6 @@
           if (k === 'preco') td.textContent = Number(p.porPc) > 0 ? brl(p.porPc) + ' por PC (a partir de ' + brl(p.preco) + ')' : brl(p.preco) + '/mês'; else if (k === 'maq' && p.maqTexto) td.textContent = p.maqTexto.replace(' computadores', ''); else if (k === 'vis' && p.visitas) td.textContent = p.visitas; else if (k === 'pri' && p.prioridade) td.textContent = p.prioridade; });
         if (p.chave === 'essencial') { var e = document.querySelector('.pl-preco-ess'); if (e) e.textContent = brl(p.preco); }
       });
-      d.planos.length && d.planos[0].versao === '2026-11-09' && g.querySelectorAll('.pl-card').forEach(function (c) { if (!d.planos.some(function (p) { return p.chave === c.getAttribute('data-plano'); })) c.hidden = true; });
+      d.planos.length && g.querySelectorAll('.pl-card').forEach(function (c) { if (!d.planos.some(function (p) { return p.chave === c.getAttribute('data-plano'); })) c.hidden = true; });
     }).catch(function () {});
 })();

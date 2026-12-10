@@ -3,7 +3,7 @@
   'use strict';
   var $ = function (i) { return document.getElementById(i); };
   var API = (window.PROFIX_SITE || {}).API_URL || '';
-  var WA = 'https://wa.me/5515976047306?text=';
+  var WA = 'https://wa.me/' + ((window.PROFIX_SITE || {}).WHATSAPP_NUMERO || '5515976047306') + '?text=';
   // Menu (hambúrguer no celular)
   var mb = $('menu-btn'), nav = $('nav-topo');
   if (mb && nav) {
@@ -29,8 +29,8 @@
         fetch(API, { method: 'POST', body: corpo, headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, keepalive: true, mode: 'no-cors' }).catch(function () {});
     } catch (e) {}
   }
-  function lugar(el) { if (el.closest('.topo')) return 'topo'; if (el.closest('footer')) return 'rodape'; if (el.id === 'wa-flutuante') return 'flutuante'; return pagina(); }
-  document.addEventListener('click', function (ev) { var a = ev.target.closest && ev.target.closest('a[href]'); if (a && /^https:\/\/wa\.me\//.test(a.href)) registrarClique('whatsapp', lugar(a)); }, true);
+  function lugar(el) { if (el.getAttribute('data-campanha')) return 'campanha_' + el.getAttribute('data-campanha'); if (el.closest('.topo')) return 'topo'; if (el.closest('footer')) return 'rodape'; if (el.id === 'wa-flutuante') return 'flutuante'; return pagina(); }
+  document.addEventListener('click', function (ev) { var a = ev.target.closest && ev.target.closest('a[href]'); if (a && /^https:\/\/wa\.me\//.test(a.href)) registrarClique(a.getAttribute('data-campanha') ? 'interesse_campanha' : 'whatsapp', lugar(a)); }, true);
   // Formulário de contato (cadastroPublico) — só na página de contato
   var f = $('form');
   if (f) {
@@ -102,15 +102,23 @@
   var el = function (tag, cls, filhos) { var e = document.createElement(tag); if (cls) e.className = cls; (filhos || []).forEach(function (x) { if (x) e.appendChild(typeof x === 'string' ? document.createTextNode(x) : x); }); return e; };
   var post = function (acao) { return fetch(API, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ acao: acao, args: {} }) }).then(function (r) { return r.json(); }); };
   var norm = function (s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim(); };
-  var ALIAS = { 'diagnostico': 'diagnostico tecnico', 'formatacao': 'formatacao sem backup', 'montagem': 'montagem de pc pecas do cliente', 'montagem de pc': 'montagem de pc pecas do cliente', 'troca de ssd': 'troca de ssd sem clonagem', 'pasta termica': 'troca de pasta termica', 'pasta termica premium': 'troca de pasta termica', 'planos b2b para empresas': 'planos para empresas' };
+  var ALIAS = { 'diagnostico': 'diagnostico tecnico', 'formatacao': 'formatacao sem backup', 'formatacao do windows': 'formatacao sem backup', 'montagem': 'montagem de pc pecas do cliente', 'montagem de pc': 'montagem de pc pecas do cliente', 'troca de ssd': 'troca de ssd sem clonagem', 'pasta termica': 'troca de pasta termica', 'pasta termica premium': 'troca de pasta termica', 'limpeza preventiva': 'limpeza interna completa desktop', 'upgrade de memoria': 'instalacao de memoria ram', 'planos b2b para empresas': 'planos para empresas' };
   var ul = $('tabela-lista');
-  if (ul) post('catalogoPublico').then(function (j) {
+  if (ul || document.querySelector('.srv')) post('catalogoPublico').then(function (j) {
     var l = (j && j.ok && j.servicos) || []; if (!l.length) return;
-    var linhas = {}; ul.querySelectorAll('li').forEach(function (li) { linhas[norm(li.querySelector('span').textContent)] = li; });
-    l.forEach(function (s) { if (!s || !s.nome || !(Number(s.valor) > 0)) return; var k = norm(s.nome); if (/\b(rede|redes|network|roteador|wifi|wi fi|cabeamento)\b/.test(k)) return; var li = linhas[k] || linhas[ALIAS[k]];
+    var linhas = {}; if (ul) ul.querySelectorAll('li').forEach(function (li) { linhas[norm(li.querySelector('span').textContent)] = li; });
+    var catalogo = {};
+    l.forEach(function (s) { if (!s || !s.nome || !(Number(s.valor) > 0)) return; var k = norm(s.nome); catalogo[k] = s; if (/\b(rede|redes|network|roteador|wifi|wi fi|cabeamento)\b/.test(k)) return; var li = linhas[k] || linhas[ALIAS[k]];
       var pr = (s.aPartir ? 'a partir de ' : '') + brl(s.valor);
-      if (li) { if (!/\/m[eê]s/.test(li.querySelector('b').textContent)) li.querySelector('b').textContent = pr; } else { if (/suporte remoto|pc novo de novo|premium/.test(k)) return; li = el('li', '', [el('span', '', [String(s.nome)]), el('b', '', [pr])]); ul.appendChild(li); linhas[k] = li; } });
-    ul.setAttribute('data-fonte', 'crm');
+      if (li) { if (!/\/m[eê]s/.test(li.querySelector('b').textContent)) li.querySelector('b').textContent = pr; } else if (ul) { if (/suporte remoto|pc novo de novo|premium/.test(k)) return; li = el('li', '', [el('span', '', [String(s.nome)]), el('b', '', [pr])]); ul.appendChild(li); linhas[k] = li; } });
+    document.querySelectorAll('.srv').forEach(function (card) {
+      var titulo = card.querySelector('h3'), preco = card.querySelector('.preco'); if (!titulo || !preco) return;
+      var chave = norm(titulo.textContent), servico = catalogo[chave] || catalogo[ALIAS[chave]]; if (!servico || !(Number(servico.valor) > 0)) return;
+      var antigo = (preco.textContent.match(/R\$\s*[0-9.]+,[0-9]{2}/) || [])[0], novo = (servico.aPartir ? 'a partir de ' : '') + brl(servico.valor);
+      preco.textContent = novo; if (antigo) card.querySelectorAll('p').forEach(function (p) { p.textContent = p.textContent.replace(antigo, brl(servico.valor)); });
+      card.setAttribute('data-fonte-preco', 'crm');
+    });
+    if (ul) ul.setAttribute('data-fonte', 'crm');
   }).catch(function () {});
   var vl = $('vitrine-lista');
   if (vl) post('vitrinePublica').then(function (j) {

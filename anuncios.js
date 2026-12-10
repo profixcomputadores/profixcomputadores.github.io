@@ -1,7 +1,7 @@
 // ProFix — anúncios do CRM (fotos, descrição, preço) na vitrine. SÓ LEITURA (ação pública anunciosPublicos). Falhou ou vazio = a página fica como está.
 (function () {
   'use strict';
-  var API = (window.PROFIX_SITE || {}).API_URL || '', WA = 'https://wa.me/5515976047306?text=';
+  var API = (window.PROFIX_SITE || {}).API_URL || '', WA = 'https://wa.me/' + ((window.PROFIX_SITE || {}).WHATSAPP_NUMERO || '5515976047306') + '?text=';
   var vl = document.getElementById('vitrine-lista'), sv = document.getElementById('anuncios-serv-lista');
   if (!API || !window.fetch || (!vl && !sv)) return;
   var brl = function (n) { return 'R$ ' + Number(n || 0).toFixed(2).replace('.', ','); };

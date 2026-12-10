@@ -1,5 +1,21 @@
 // Configuração do site público da ProFix. A URL da API é pública (não é segredo); sem token.
 window.PROFIX_SITE = { API_URL: 'https://script.google.com/macros/s/AKfycbzcEhxoCV88_Kp-EjIYaSOhbpH1yrqDWs4iOB-Sn9L88aikPKzn2ZoNaB0M-yCepSQ/exec',
+  WHATSAPP_NUMERO: '5515976047306',
+  WHATSAPP_EXIBICAO: '(15) 97604-7306',
+  // Campanha temporária: altere somente este bloco para mudar datas e textos.
+  // As datas são inclusivas e comparadas no fuso de Sorocaba.
+  CAMPANHA: {
+    id: 'fim-de-ano-2026',
+    inicio: '2026-12-08',
+    fim: '2027-01-06',
+    fuso: 'America/Sao_Paulo',
+    faixa: 'Campanha de Natal e fim de ano',
+    titulo: 'Seu computador pronto para o fim de ano',
+    texto: 'Seu PC está lento, esquentando ou travando? Agende um atendimento com a ProFix em Sorocaba. Fazemos diagnóstico, limpeza interna e otimização de computadores.',
+    botao: 'Pedir orçamento pelo WhatsApp',
+    apoio: 'Atendimento com agendamento em Sorocaba.',
+    mensagemWhatsApp: 'Olá! Vi a campanha de fim de ano da ProFix e gostaria de pedir um orçamento para meu computador ou notebook.'
+  },
   // Desconto do Pix (%) de RESERVA: o valor que vale é o do CRM (o Pedro muda em Mais › Desconto no Pix). Usado só se a API não responder. Nunca escrever o % no HTML.
   PIX_PCT_PADRAO: 5,
   // Fotos REAIS dos PCs montados pelo Pedro (pasta img/pcs/, ver img/pcs/LEIA-ME.md).
