@@ -102,10 +102,10 @@
   var el = function (tag, cls, filhos) { var e = document.createElement(tag); if (cls) e.className = cls; (filhos || []).forEach(function (x) { if (x) e.appendChild(typeof x === 'string' ? document.createTextNode(x) : x); }); return e; };
   var post = function (acao) { return fetch(API, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ acao: acao, args: {} }) }).then(function (r) { return r.json(); }); };
   var norm = function (s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim(); };
-  var ALIAS = { 'diagnostico': 'diagnostico tecnico', 'formatacao': 'formatacao sem backup', 'formatacao do windows': 'formatacao sem backup', 'montagem': 'montagem de pc pecas do cliente', 'montagem de pc': 'montagem de pc pecas do cliente', 'troca de ssd': 'troca de ssd sem clonagem', 'pasta termica': 'troca de pasta termica', 'pasta termica premium': 'troca de pasta termica', 'limpeza preventiva': 'limpeza interna completa desktop', 'upgrade de memoria': 'instalacao de memoria ram', 'planos b2b para empresas': 'planos para empresas' };
+  var ALIAS = { 'diagnostico': 'diagnostico tecnico', 'formatacao': 'formatacao sem backup', 'formatacao do windows': 'formatacao sem backup', 'montagem': 'montagem de pc pecas do cliente', 'montagem de pc': 'montagem de pc pecas do cliente', 'troca de ssd': 'troca de ssd sem clonagem', 'pasta termica': 'troca de pasta termica', 'pasta termica premium': 'troca de pasta termica', 'limpeza preventiva': 'limpeza interna pasta termica desktop', 'upgrade de memoria': 'upgrade de memoria ram', 'visita tecnica': 'visita tecnica atendimento no local empresa', 'planos b2b para empresas': 'planos para empresas' };
   var ul = $('tabela-lista');
   if (ul || document.querySelector('.srv')) post('catalogoPublico').then(function (j) {
-    var l = (j && j.ok && j.servicos) || []; if (!l.length) return;
+    var l = ((window.PROFIX_SITE || {}).CATALOGO_PUBLICO || []); if (!l.length) l = (j && j.ok && j.servicos) || []; if (!l.length) return;
     var linhas = {}; if (ul) ul.querySelectorAll('li').forEach(function (li) { linhas[norm(li.querySelector('span').textContent)] = li; });
     var catalogo = {};
     l.forEach(function (s) { if (!s || !s.nome || !(Number(s.valor) > 0)) return; var k = norm(s.nome); catalogo[k] = s; if (/\b(rede|redes|network|roteador|wifi|wi fi|cabeamento)\b/.test(k)) return; var li = linhas[k] || linhas[ALIAS[k]];

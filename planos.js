@@ -7,6 +7,7 @@
   var proib = /garantia|\bpix\b|\bsla\b/i;
   fetch(API, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ acao: 'planosPublicos', args: {} }) })
     .then(function (r) { return r.json(); }).then(function (d) {
+      var local = (window.PROFIX_SITE || {}).PLANOS_PUBLICOS; if (local && Array.isArray(local.planos) && local.planos.length) d = { ok: true, planos: local.planos, anualPct: local.anualPct };
       if (!d || !d.ok || !Array.isArray(d.planos)) return;
       var an = document.querySelector('.pl-anual-v'); if (an && Number(d.anualPct) > 0 && Number(d.anualPct) <= 30) an.textContent = String(d.anualPct).replace('.', ',') + '%';
       d.planos.forEach(function (p) {

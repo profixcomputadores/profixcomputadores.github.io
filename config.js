@@ -16,6 +16,35 @@ window.PROFIX_SITE = { API_URL: 'https://script.google.com/macros/s/AKfycbzcEhxo
     apoio: 'Atendimento com agendamento em Sorocaba.',
     mensagemWhatsApp: 'Olá! Vi a campanha de fim de ano da ProFix e gostaria de pedir um orçamento para meu computador ou notebook.'
   },
+  // Fonte de preços alinhada ao app ProFix, revisão sorocaba-profissional-2026-12-02.
+  // Estes valores prevalecem enquanto a API pública ainda devolver a tabela antiga.
+  REVISAO_CATALOGO: 'sorocaba-profissional-2026-12-02',
+  CATALOGO_PUBLICO: [
+    { nome: 'Diagnóstico técnico', valor: 89, aPartir: false },
+    { nome: 'Formatação sem backup', valor: 169, aPartir: false },
+    { nome: 'Formatação com backup', valor: 249, aPartir: false },
+    { nome: 'Montagem de PC (peças do cliente)', valor: 399, aPartir: false },
+    { nome: 'Troca de SSD sem clonagem', valor: 119, aPartir: false },
+    { nome: 'Troca de HD/SSD + clonagem', valor: 229, aPartir: false },
+    { nome: 'Limpeza interna + pasta térmica (desktop)', valor: 219, aPartir: false },
+    { nome: 'Limpeza interna + pasta térmica (notebook)', valor: 279, aPartir: false },
+    { nome: 'Troca de pasta térmica', valor: 79, aPartir: false },
+    { nome: 'Remoção de vírus', valor: 179, aPartir: false },
+    { nome: 'Upgrade de memória RAM', valor: 99, aPartir: false },
+    { nome: 'Instalação de programas (por programa)', valor: 59, aPartir: false },
+    { nome: 'Configuração de PC novo', valor: 149, aPartir: false },
+    { nome: 'Instalação/configuração de impressora', valor: 99, aPartir: false },
+    { nome: 'Visita técnica / atendimento no local (empresa)', valor: 219, aPartir: false },
+    { nome: 'Planos para empresas', valor: 449, aPartir: true }
+  ],
+  PLANOS_PUBLICOS: {
+    anualPct: 10, computadorExtra: 65, visitaExtra: 149,
+    planos: [
+      { chave: 'essencial', nome: 'Essencial', preco: 449, porPc: 0, maqExtra: 65, maqTexto: 'até 5 computadores', maquinas: 5, visitas: '1 por mês', prioridade: 'Suporte remoto', paraQuem: 'Para pequenos negócios com até 5 computadores.', inclui: ['1 visita no local por mês', 'Suporte remoto', 'Checagem de desempenho em cada visita', 'Peças à parte'] },
+      { chave: 'profissional', nome: 'Empresa', preco: 799, porPc: 0, maqExtra: 65, maqTexto: 'até 10 computadores', maquinas: 10, visitas: '2 por mês', prioridade: 'Suporte remoto prioritário', paraQuem: 'Para empresas com até 10 computadores.', inclui: ['2 visitas no local por mês', 'Suporte remoto prioritário', 'Checagem de desempenho em cada visita', 'Peças à parte'] },
+      { chave: 'empresa', nome: 'Empresa+', preco: 799, porPc: 0, maqExtra: 65, maqTexto: '11 computadores ou mais', maquinas: 10, visitas: '3 por mês', prioridade: 'Prioridade na agenda', paraQuem: 'Base de 10 computadores, com cobrança por excedente.', inclui: ['3 visitas no local por mês', 'Prioridade na agenda', 'Checagem de desempenho em cada visita', 'Peças à parte'] }
+    ]
+  },
   // Desconto do Pix (%) de RESERVA: o valor que vale é o do CRM (o Pedro muda em Mais › Desconto no Pix). Usado só se a API não responder. Nunca escrever o % no HTML.
   PIX_PCT_PADRAO: 5,
   // Fotos REAIS dos PCs montados pelo Pedro (pasta img/pcs/, ver img/pcs/LEIA-ME.md).
